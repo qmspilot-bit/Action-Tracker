@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Manufacturing Action Tracker | Powered by QMSPilot</title>
+<style>
+  :root {
+    --primary:#0b5f9f;
+    --primary-dark:#083f6b;
+    --accent:#16a3b8;
+    --ink:#172033;
+    --muted:#64748b;
+    --line:#d9e2ec;
+    --bg:#f4f7fb;
+    --card:#ffffff;
+    --danger:#b42318;
+    --warn:#b54708;
+    --good:#067647;
+    --shadow: 0 12px 30px rgba(15, 23, 42, .10);
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;
+    font-family: Arial, Helvetica, sans-serif;
+    background:linear-gradient(180deg,#eef6ff 0%,#f7fafc 38%,#ffffff 100%);
+    color:var(--ink);
+  }
+  .app{max-width:1280px;margin:0 auto;padding:24px}
+  .hero{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:22px;
+    padding:22px;
+    box-shadow:var(--shadow);
+    overflow:hidden;
+    position:relative;
+  }
+  .hero:before{content:"";position:absolute;right:-120px;top:-120px;width:320px;height:320px;border-radius:50%;background:rgba(11,95,159,.09)}
+  .topbar{display:flex;gap:18px;align-items:center;justify-content:space-between;position:relative;z-index:1}
+  .brand{display:flex;align-items:center;gap:16px}
+  .brand img{width:205px;max-width:45vw;height:auto}
+  .powered{font-size:12px;text-transform:uppercase;letter-spacing:.12em;color:var(--muted);font-weight:700;margin-bottom:3px}
+  h1{margin:4px 0 6px;font-size:30px;line-height:1.1;color:#102a43}
+  .subtitle{font-size:15px;line-height:1.5;color:#475569;max-width:840px;margin:0}
+  .cta-box{
+    min-width:250px;
+    background:#0b5f9f;
+    color:white;
+    padding:16px;
+    border-radius:18px;
+    box-shadow:0 10px 22px rgba(11,95,159,.25);
+  }
+  .cta-box strong{display:block;font-size:16px;margin-bottom:6px}
+  .cta-box span{font-size:13px;line-height:1.35;display:block;opacity:.95}
+  .toolbar{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 0;position:relative;z-index:1}
+  button,.file-label{
+    border:0;border-radius:12px;padding:11px 14px;font-weight:700;cursor:pointer;
+    background:#e8f2fb;color:var(--primary-dark);transition:.15s;display:inline-flex;align-items:center;gap:8px;
+    font-size:13px;text-decoration:none;
+  }
+  button:hover,.file-label:hover{transform:translateY(-1px);box-shadow:0 6px 14px rgba(15,23,42,.12)}
+  .primary{background:var(--primary);color:white}
+  .danger{background:#fee4e2;color:var(--danger)}
+  .ghost{background:#f1f5f9;color:#334155}
+  input[type=file]{display:none}
+  .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:18px 0}
+  .metric{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:0 8px 20px rgba(15,23,42,.06)}
+  .metric .label{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:800}
+  .metric .value{font-size:30px;font-weight:900;margin-top:5px;color:#0f172a}
+  .metric .hint{font-size:12px;color:var(--muted);margin-top:4px}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);padding:18px;margin-top:16px}
+  .section-title{display:flex;justify-content:space-between;gap:14px;align-items:flex-end;margin-bottom:14px}
+  h2{margin:0;font-size:20px;color:#102a43}
+  .small{font-size:12px;color:var(--muted);line-height:1.4}
+  .form-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+  .span-2{grid-column:span 2} .span-4{grid-column:span 4}
+  label{display:block;font-size:12px;font-weight:800;color:#334155;margin-bottom:6px}
+  input,select,textarea{
+    width:100%;border:1px solid #cbd5e1;border-radius:12px;padding:10px 11px;font-size:14px;background:white;color:#172033;
+  }
+  textarea{min-height:74px;resize:vertical}
+  input:focus,select:focus,textarea:focus{outline:3px solid rgba(11,95,159,.16);border-color:var(--primary)}
+  table{width:100%;border-collapse:separate;border-spacing:0;overflow:hidden;border-radius:16px;border:1px solid var(--line)}
+  th{background:#0f3759;color:white;text-align:left;font-size:12px;padding:11px;position:sticky;top:0;z-index:2}
+  td{border-top:1px solid var(--line);padding:10px;vertical-align:top;font-size:13px;background:white}
+  tr:nth-child(even) td{background:#f8fafc}
+  .badge{display:inline-block;padding:5px 8px;border-radius:999px;font-size:11px;font-weight:900;white-space:nowrap}
+  .open{background:#e0f2fe;color:#075985} .progress{background:#fef3c7;color:#92400e}
+  .waiting{background:#ede9fe;color:#5b21b6} .closed{background:#dcfce7;color:#166534}
+  .overdue{background:#fee2e2;color:#991b1b} .high{background:#fee2e2;color:#991b1b}
+  .medium{background:#fef3c7;color:#92400e} .low{background:#dcfce7;color:#166534}
+  .row-actions{display:flex;gap:6px;flex-wrap:wrap}
+  .row-actions button{padding:7px 9px;border-radius:9px;font-size:12px}
+  .filters{display:grid;grid-template-columns:1.3fr repeat(4,1fr);gap:10px;margin-bottom:12px}
+  .print-footer{display:none}
+  .empty{text-align:center;color:var(--muted);padding:26px;background:#f8fafc;border:1px dashed #cbd5e1;border-radius:16px}
+  .footer-note{margin-top:16px;padding:14px;border-radius:16px;background:#f8fafc;border:1px solid var(--line);font-size:13px;color:#475569;line-height:1.45}
+  .attachment-zone{margin-top:8px;border:1px dashed #b6c6d7;background:#f8fbff;border-radius:14px;padding:10px}
+  .attachment-head{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:8px}
+  .attachment-head .small{margin:0}
+  .attachment-btn{background:#eef6ff;color:var(--primary-dark);border:1px solid #cfe2f3;padding:8px 10px;border-radius:10px;font-size:12px;font-weight:800;cursor:pointer;display:inline-flex;gap:6px;align-items:center}
+  .attachment-list{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+  .attachment-chip{display:flex;align-items:center;gap:8px;border:1px solid #dbe7f3;background:white;border-radius:12px;padding:7px 8px;max-width:260px}
+  .attachment-chip img{width:42px;height:42px;object-fit:cover;border-radius:8px;border:1px solid #e2e8f0}
+  .attachment-chip .file-icon{width:42px;height:42px;border-radius:8px;background:#e8f2fb;color:#083f6b;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:11px;border:1px solid #dbe7f3}
+  .attachment-chip a{color:#0b5f9f;text-decoration:none;font-weight:800;font-size:12px;word-break:break-word}
+  .attachment-chip span{font-size:11px;color:var(--muted);display:block;margin-top:2px}
+  .attachment-chip button{padding:4px 7px;border-radius:8px;font-size:11px;background:#fee4e2;color:var(--danger)}
+  .table-attachments{margin-top:8px;display:flex;flex-direction:column;gap:4px}
+  .table-attachments a{font-size:12px;color:#0b5f9f;font-weight:800;text-decoration:none}
+  .table-thumb{width:44px;height:44px;object-fit:cover;border-radius:8px;border:1px solid #dbe7f3;margin:4px 4px 0 0}
+
+  @media(max-width:900px){.topbar{align-items:flex-start;flex-direction:column}.cta-box{width:100%}.grid{grid-template-columns:repeat(2,1fr)}.form-grid,.filters{grid-template-columns:1fr}.span-2,.span-4{grid-column:span 1}.table-wrap{overflow:auto}}
+  @media print{
+    body{background:white} .app{max-width:none;padding:0} .toolbar,.entry-panel,.filters,.row-actions,.footer-note{display:none!important}
+    .hero,.panel,.metric{box-shadow:none;border-color:#999} .hero{border-radius:0} .grid{grid-template-columns:repeat(4,1fr)}
+    th{position:static;background:#e5e7eb!important;color:#111!important} td{font-size:11px} h1{font-size:24px}
+    .print-footer{display:block;margin-top:16px;font-size:11px;color:#555;text-align:center}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="hero">
+    <div class="topbar">
+      <div class="brand">
+        <img src="data:image/jpeg;base64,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" alt="QMSPilot logo" />
+        <div>
+          <div class="powered">Powered by QMSPilot</div>
+          <h1>Manufacturing Action Tracker</h1>
+          <p class="subtitle">Capture shop floor issues, assign ownership, set due dates, attach evidence notes, verify closure, and keep actions from disappearing into notebooks, spreadsheets, emails, or memory.</p>
+        </div>
+      </div>
+      <div class="cta-box"><strong>Demo message:</strong><span>Actions do not fail because people forget to care. They fail because the system does not make ownership, due dates, and follow-through visible.</span></div>
+    </div>
+    <div class="toolbar">
+      <button class="primary" onclick="addAction()">+ Add / Update Action</button>
+      <button onclick="saveLocal()">Save Draft</button>
+      <button onclick="loadLocal()">Load Draft</button>
+      <button onclick="exportJSON()">Export Backup</button>
+      <label class="file-label" for="importFile">Import Backup</label><input id="importFile" type="file" accept="application/json" onchange="importJSON(event)">
+      <button onclick="printPDF()">Print / Save PDF</button>
+      <button onclick="emailSummary()">Email Summary</button>
+      <button class="ghost" onclick="loadDemo()">Load Demo Data</button>
+      <button class="danger" onclick="clearAll()">Clear</button>
+    </div>
+  </header>
+
+  <section class="grid" id="metrics"></section>
+
+  <section class="panel entry-panel">
+    <div class="section-title"><div><h2>Action Entry</h2><div class="small">Use this as a live demo: issue identified → owner assigned → due date set → evidence captured → closure verified.</div></div><div class="small">Required fields: Issue, Action, Owner, Due Date</div></div>
+    <div class="form-grid">
+      <div><label>Action ID</label><input id="id" placeholder="Auto-generated if blank"></div>
+      <div><label>Date Opened</label><input id="opened" type="date"></div>
+      <div><label>Source</label><select id="source"><option>Shop Floor Observation</option><option>Safety Concern</option><option>Quality Issue</option><option>Customer Complaint</option><option>Internal Audit</option><option>5S / 6S Audit</option><option>Maintenance Finding</option><option>Production Meeting</option><option>Supplier Issue</option><option>Management Review</option><option>Other</option></select></div>
+      <div><label>Area / Line / Cell</label><input id="area" placeholder="Assembly, Machine Shop, Paint, Warehouse"></div>
+      <div><label>Process / Equipment</label><input id="process" placeholder="CNC, inspection, packaging, forklift, press"></div>
+      <div><label>Priority</label><select id="priority"><option>High</option><option selected>Medium</option><option>Low</option></select></div>
+      <div><label>Status</label><select id="status"><option>Open</option><option>In Progress</option><option>Waiting on Support</option><option>Closed</option></select></div>
+      <div><label>Due Date</label><input id="due" type="date"></div>
+      <div class="span-2"><label>Issue / Gap / Risk</label><textarea id="issue" placeholder="What was found? What is the risk if this is not controlled?"></textarea></div>
+      <div class="span-2"><label>Action Required</label><textarea id="action" placeholder="What needs to be done? Be specific enough that the owner knows what good looks like."></textarea></div>
+      <div><label>Owner</label><input id="owner" placeholder="Responsible person"></div>
+      <div><label>Support Needed</label><input id="support" placeholder="Maintenance, Quality, Supervisor, Vendor"></div>
+      <div><label>Verification Method</label><select id="verifyMethod"><option>Visual Verification</option><option>Photo / Evidence Review</option><option>Document Update</option><option>Training Record</option><option>Measurement / Test</option><option>Supervisor Signoff</option><option>Audit Follow-up</option></select></div>
+      <div><label>Verified By</label><input id="verifiedBy" placeholder="Name / role"></div>
+      <div class="span-2"><label>Evidence / Comments / Notes</label><textarea id="evidence" placeholder="Photo reference, work order, document number, training record, before/after note, etc."></textarea>
+        <div class="attachment-zone">
+          <div class="attachment-head"><div class="small"><strong>Comment Attachments</strong><br>Upload pictures, PDFs, or files that support the running comments.</div><label class="attachment-btn" for="evidenceFiles">Attach Files</label></div>
+          <input id="evidenceFiles" type="file" multiple accept="image/*,.pdf,.doc,.docx,.xls,.xlsx,.txt" onchange="handleFiles(event,'evidence')">
+          <div id="evidenceFileList" class="attachment-list"></div>
+        </div>
+      </div>
+      <div class="span-2"><label>Closure Notes</label><textarea id="closure" placeholder="What changed? How was effectiveness confirmed?"></textarea>
+        <div class="attachment-zone">
+          <div class="attachment-head"><div class="small"><strong>Closure Attachments</strong><br>Upload final evidence, before/after pictures, signoffs, or verification files.</div><label class="attachment-btn" for="closureFiles">Attach Files</label></div>
+          <input id="closureFiles" type="file" multiple accept="image/*,.pdf,.doc,.docx,.xls,.xlsx,.txt" onchange="handleFiles(event,'closure')">
+          <div id="closureFileList" class="attachment-list"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="section-title"><div><h2>Live Action Board</h2><div class="small">Filter, review, print, or email the current action list.</div></div></div>
+    <div class="filters">
+      <input id="search" placeholder="Search issue, owner, area, process, evidence..." oninput="render()">
+      <select id="filterStatus" onchange="render()"><option value="">All Statuses</option><option>Open</option><option>In Progress</option><option>Waiting on Support</option><option>Closed</option></select>
+      <select id="filterPriority" onchange="render()"><option value="">All Priorities</option><option>High</option><option>Medium</option><option>Low</option></select>
+      <input id="filterOwner" placeholder="Owner" oninput="render()">
+      <input id="filterArea" placeholder="Area" oninput="render()">
+    </div>
+    <div class="table-wrap"><table id="actionTable"><thead><tr><th>ID</th><th>Source / Area</th><th>Issue</th><th>Action</th><th>Owner</th><th>Priority</th><th>Due</th><th>Status</th><th>Evidence / Verification</th><th class="no-print">Manage</th></tr></thead><tbody></tbody></table></div>
+    <div class="print-footer">Powered by QMSPilot | Manufacturing Action Tracker | Printed/Saved PDF from browser</div>
+  </section>
+
+  <div class="footer-note"><strong>QMSPilot demo angle:</strong> Traditional follow-up gets lost because responsibility is scattered. This tracker shows the difference between “we need to fix that” and a controlled action with an owner, due date, status, evidence, and verification.</div>
+</div>
+<script>
+let actions = [];
+let editingIndex = null;
+let pendingEvidenceFiles = [];
+let pendingClosureFiles = [];
+const fields = ['id','opened','source','area','process','priority','status','due','issue','action','owner','support','verifyMethod','verifiedBy','evidence','closure'];
+function today(){return new Date().toISOString().slice(0,10)}
+document.getElementById('opened').value=today();
+function val(id){return document.getElementById(id).value.trim()}
+function setVal(id,v){document.getElementById(id).value=v||''}
+function formatBytes(bytes){if(!bytes) return '0 KB'; const units=['B','KB','MB']; let n=bytes,u=0; while(n>=1024&&u<units.length-1){n/=1024;u++;} return (u===0?n:n.toFixed(1))+' '+units[u];}
+function fileExt(name){const p=String(name||'FILE').split('.'); return p.length>1?p.pop().slice(0,4).toUpperCase():'FILE';}
+function attachmentArray(type){return type==='closure'?pendingClosureFiles:pendingEvidenceFiles;}
+function setAttachmentArray(type, arr){if(type==='closure') pendingClosureFiles=arr; else pendingEvidenceFiles=arr;}
+function handleFiles(event,type){
+  const files=Array.from(event.target.files||[]); if(!files.length) return;
+  let loaded=0; const current=attachmentArray(type).slice();
+  files.forEach(file=>{
+    if(file.size > 5*1024*1024){alert(file.name+' is larger than 5MB. Please use a smaller file for this browser-based demo.'); loaded++; return;}
+    const reader=new FileReader();
+    reader.onload=()=>{current.push({name:file.name,type:file.type||'application/octet-stream',size:file.size,dataUrl:reader.result,added:new Date().toISOString()}); loaded++; if(loaded===files.length){setAttachmentArray(type,current); renderAttachmentPreview(type); event.target.value='';}};
+    reader.onerror=()=>{loaded++; alert('Could not load '+file.name);};
+    reader.readAsDataURL(file);
+  });
+}
+function removeAttachment(type,index){const arr=attachmentArray(type).slice(); arr.splice(index,1); setAttachmentArray(type,arr); renderAttachmentPreview(type);}
+function renderAttachmentPreview(type){
+  const target=document.getElementById(type==='closure'?'closureFileList':'evidenceFileList'); if(!target) return;
+  const arr=attachmentArray(type);
+  target.innerHTML=arr.length?arr.map((f,i)=>`<div class="attachment-chip">${(f.type||'').startsWith('image/')?`<img src="${f.dataUrl}" alt="${esc(f.name)}">`:`<div class="file-icon">${esc(fileExt(f.name))}</div>`}<div style="min-width:0;flex:1"><a href="${f.dataUrl}" download="${esc(f.name)}" title="Open or download attachment">${esc(f.name)}</a><span>${formatBytes(f.size)}</span></div><button type="button" onclick="removeAttachment('${type}',${i})">X</button></div>`).join(''):'<span class="small">No files attached yet.</span>';
+}
+function renderTableAttachments(arr,label){
+  arr=Array.isArray(arr)?arr:[]; if(!arr.length) return '';
+  return `<div class="table-attachments"><strong>${label}:</strong>${arr.map(f=>`${(f.type||'').startsWith('image/')?`<a href="${f.dataUrl}" download="${esc(f.name)}"><img class="table-thumb" src="${f.dataUrl}" alt="${esc(f.name)}"></a>`:''}<a href="${f.dataUrl}" download="${esc(f.name)}">${esc(f.name)}</a>`).join('')}</div>`;
+}
+function nextId(){return 'ACT-' + String(actions.length+1).padStart(3,'0')}
+function addAction(){
+  const item={}; fields.forEach(f=>item[f]=val(f));
+  if(!item.id) item.id=nextId(); if(!item.opened) item.opened=today();
+  item.evidenceFiles = pendingEvidenceFiles.slice();
+  item.closureFiles = pendingClosureFiles.slice();
+  if(!item.issue || !item.action || !item.owner || !item.due){alert('Please complete Issue, Action, Owner, and Due Date before adding.');return;}
+  if(editingIndex===null) actions.push(item); else {actions[editingIndex]=item; editingIndex=null;}
+  clearForm(); render(); saveLocal(false);
+}
+function clearForm(){fields.forEach(f=>setVal(f,'')); pendingEvidenceFiles=[]; pendingClosureFiles=[]; renderAttachmentPreview('evidence'); renderAttachmentPreview('closure'); setVal('opened',today()); setVal('priority','Medium'); setVal('status','Open'); setVal('source','Shop Floor Observation'); setVal('verifyMethod','Visual Verification');}
+function editAction(i){const a=filtered()[i].item; editingIndex=actions.indexOf(a); fields.forEach(f=>setVal(f,a[f])); pendingEvidenceFiles=Array.isArray(a.evidenceFiles)?a.evidenceFiles.slice():[]; pendingClosureFiles=Array.isArray(a.closureFiles)?a.closureFiles.slice():[]; renderAttachmentPreview('evidence'); renderAttachmentPreview('closure'); window.scrollTo({top:0,behavior:'smooth'})}
+function deleteAction(i){const a=filtered()[i].item; if(confirm('Delete action '+a.id+'?')){actions.splice(actions.indexOf(a),1); render(); saveLocal(false);}}
+function closeAction(i){const a=filtered()[i].item; a.status='Closed'; if(!a.closure) a.closure='Closed during action review. Add closure detail before final records release.'; render(); saveLocal(false);}
+function isOverdue(a){return a.status!=='Closed' && a.due && new Date(a.due+'T23:59:59') < new Date();}
+function badge(text, cls){return `<span class="badge ${cls}">${text}</span>`}
+function esc(s){return String(s||'').replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]))}
+function filtered(){
+  const q=val('search').toLowerCase(), fs=val('filterStatus'), fp=val('filterPriority'), fo=val('filterOwner').toLowerCase(), fa=val('filterArea').toLowerCase();
+  return actions.map(item=>({item})).filter(o=>{const a=o.item; const fileNames=[...(a.evidenceFiles||[]),...(a.closureFiles||[])].map(f=>f.name).join(' '); const blob=(Object.values(a).join(' ')+' '+fileNames).toLowerCase(); return (!q||blob.includes(q)) && (!fs||a.status===fs) && (!fp||a.priority===fp) && (!fo||(a.owner||'').toLowerCase().includes(fo)) && (!fa||(a.area||'').toLowerCase().includes(fa));})
+}
+function render(){
+  const tbody=document.querySelector('#actionTable tbody'); const rows=filtered();
+  tbody.innerHTML = rows.length ? rows.map((o,i)=>{const a=o.item; const p=(a.priority||'').toLowerCase(); const s=(a.status||'').toLowerCase().replaceAll(' ','') ; return `<tr>
+    <td><strong>${esc(a.id)}</strong><br><span class="small">Opened: ${esc(a.opened)}</span></td>
+    <td><strong>${esc(a.source)}</strong><br>${esc(a.area)}<br><span class="small">${esc(a.process)}</span></td>
+    <td>${esc(a.issue)}</td><td>${esc(a.action)}<br><span class="small">Support: ${esc(a.support)}</span></td>
+    <td><strong>${esc(a.owner)}</strong><br><span class="small">Verifier: ${esc(a.verifiedBy)}</span></td>
+    <td>${badge(esc(a.priority),p)}</td><td>${isOverdue(a)?badge('OVERDUE','overdue')+'<br>':''}${esc(a.due)}</td>
+    <td>${badge(esc(a.status), s==='inprogress'?'progress':s==='waitingonsupport'?'waiting':s==='closed'?'closed':'open')}</td>
+    <td><strong>${esc(a.verifyMethod)}</strong><br>${esc(a.evidence)}${renderTableAttachments(a.evidenceFiles,'Comment files')}<br><span class="small">${esc(a.closure)}</span>${renderTableAttachments(a.closureFiles,'Closure files')}</td>
+    <td class="no-print"><div class="row-actions"><button onclick="editAction(${i})">Edit</button><button onclick="closeAction(${i})">Close</button><button class="danger" onclick="deleteAction(${i})">Delete</button></div></td>
+  </tr>`}).join('') : `<tr><td colspan="10"><div class="empty">No actions captured yet. Load demo data or add the first manufacturing action above.</div></td></tr>`;
+  renderMetrics();
+}
+function renderMetrics(){
+  const total=actions.length, open=actions.filter(a=>a.status!=='Closed').length, overdue=actions.filter(isOverdue).length, high=actions.filter(a=>a.priority==='High' && a.status!=='Closed').length;
+  document.getElementById('metrics').innerHTML=[['Total Actions',total,'All captured items'],['Open Actions',open,'Require follow-through'],['Overdue',overdue,'Need escalation'],['High Priority Open',high,'Top risk focus']].map(m=>`<div class="metric"><div class="label">${m[0]}</div><div class="value">${m[1]}</div><div class="hint">${m[2]}</div></div>`).join('');
+}
+function saveLocal(show=true){localStorage.setItem('qmspilot_action_tracker',JSON.stringify(actions)); if(show) alert('Draft saved in this browser.')}
+function loadLocal(){const d=localStorage.getItem('qmspilot_action_tracker'); if(d){actions=JSON.parse(d); render();} else alert('No saved draft found in this browser.')}
+function exportJSON(){const blob=new Blob([JSON.stringify(actions,null,2)],{type:'application/json'}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='QMSPilot_Action_Tracker_Backup.json'; a.click();}
+function importJSON(e){const file=e.target.files[0]; if(!file)return; const r=new FileReader(); r.onload=()=>{try{actions=JSON.parse(r.result); render(); saveLocal(false);}catch{alert('Import failed. Please select a valid JSON backup.')}}; r.readAsText(file);}
+function printPDF(){window.print()}
+function emailSummary(){
+  const subject='Manufacturing Action Tracker Summary';
+  const body=actions.map(a=>`${a.id} | ${a.status} | ${a.priority} | Due: ${a.due} | Owner: ${a.owner}
+Issue: ${a.issue}
+Action: ${a.action}
+Evidence: ${a.evidence}
+Comment Attachments: ${(a.evidenceFiles||[]).map(f=>f.name).join(', ') || 'None'}
+Closure: ${a.closure || ''}
+Closure Attachments: ${(a.closureFiles||[]).map(f=>f.name).join(', ') || 'None'}
+`).join('\n---\n');
+  window.location.href='mailto:?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body||'No actions captured yet.');
+}
+function clearAll(){if(confirm('Clear all actions from this tracker?')){actions=[]; render(); saveLocal(false);}}
+function loadDemo(){
+  actions=[
+    {id:'ACT-001',opened:today(),source:'Shop Floor Observation',area:'Assembly',process:'Final torque verification',priority:'High',status:'In Progress',due:today(),issue:'Torque verification step is being completed but evidence is not consistently attached to the work order.',action:'Create a simple evidence requirement and verify completed torque record before release.',owner:'Assembly Supervisor',support:'Quality',verifyMethod:'Document Update',verifiedBy:'Quality Lead',evidence:'Pending: updated work instruction and sample completed record.',evidenceFiles:[],closure:'',closureFiles:[]},
+    {id:'ACT-002',opened:today(),source:'Maintenance Finding',area:'Machine Shop',process:'CNC coolant system',priority:'Medium',status:'Open',due:'',issue:'Coolant concentration check is informal and varies by shift.',action:'Add daily coolant check log with target range, owner, and escalation point.',owner:'Maintenance Lead',support:'Production',verifyMethod:'Audit Follow-up',verifiedBy:'',evidence:'',evidenceFiles:[],closure:'',closureFiles:[]},
+    {id:'ACT-003',opened:today(),source:'Internal Audit',area:'Warehouse',process:'Customer-owned material storage',priority:'Medium',status:'Waiting on Support',due:'',issue:'Customer-owned material is labeled, but segregation rules are not visually clear for new employees.',action:'Add floor marking and posted hold-area rule with training signoff for warehouse team.',owner:'Warehouse Lead',support:'HSE / Quality',verifyMethod:'Photo / Evidence Review',verifiedBy:'',evidence:'Waiting on floor tape and sign approval.',evidenceFiles:[],closure:'',closureFiles:[]}
+  ];
+  const d=new Date(); d.setDate(d.getDate()+7); actions[1].due=d.toISOString().slice(0,10); d.setDate(d.getDate()+5); actions[2].due=d.toISOString().slice(0,10); render(); saveLocal(false);
+}
+renderAttachmentPreview('evidence');
+renderAttachmentPreview('closure');
+render();
+</script>
+</body>
+</html>
